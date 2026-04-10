@@ -16,4 +16,8 @@ export class RecipeService {
     getAllRecipe(): Observable<RecipeResponse[]>{
         return this.http.get<RecipeResponse[]>(this.apiUrl);
     }
+
+    getRecipeById(id: number): Observable<RecipeResponse>{
+        return this.http.get<RecipeResponse>(this.apiUrl + '/' + id);
+    }
 }

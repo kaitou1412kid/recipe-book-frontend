@@ -1,18 +1,8 @@
-<!-- <h2>Recipe List</h2>
-
-<div *ngIf="recipeList.length == 0">
-    No Recipe found.
-</div>
-
-<div *ngFor="let recipe of recipeList" class="cards-grid">
-    <app-recipe-card [recipe]="recipe"></app-recipe-card>
-</div> -->
-
 <div class="recipe-list">
   <h1 class="page-title">Recipes</h1>
   <p class="page-subtitle">{{ recipeList.length }} recipes to explore</p>
 
   <div class="grid">
-    <app-recipe-card *ngFor="let recipe of recipeList" [recipe]="recipe"></app-recipe-card>
+    <app-recipe-card *ngFor="let recipe of recipeList" [recipe]="recipe" (click)="goToDetail(recipe.id)"></app-recipe-card>
   </div>
 </div>

@@ -3,6 +3,7 @@ import { RecipeResponse } from '../../models/recipe.model';
 import { RecipeService } from '../../services/recipe.service';
 import { RecipeCardComponent } from "../../components/recipe-card/recipe-card.component";
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-recipe-list',
@@ -15,7 +16,7 @@ export class RecipeListComponent implements OnInit{
 
   recipeList: RecipeResponse[] = [];
 
-  constructor(private recipeService: RecipeService){}
+  constructor(private recipeService: RecipeService, private router: Router){}
 
   ngOnInit(): void {
       this.getAllRecipe();
@@ -30,6 +31,10 @@ export class RecipeListComponent implements OnInit{
         console.error('Error fetching recipes', err);
       }
     });
+  }
+
+  goToDetail(id: number){
+    this.router.navigate(['/recipes',id]);
   }
 
 }

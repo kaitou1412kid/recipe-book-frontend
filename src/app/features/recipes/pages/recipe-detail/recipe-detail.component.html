@@ -1,1 +1,94 @@
-<p>recipe-detail works!</p>
+<div class="state-container" *ngIf="loading">
+  <div class="spinner"></div>
+  <p class="state-text">Loading recipe...</p>
+</div>
+
+<div class="state-container" *ngIf="!loading && error">
+  <div class="error-icon">!</div>
+  <p class="state-text">{{ error }}</p>
+  <button class="retry-btn" (click)="loadRecipeDetail(id)">
+    Try again
+  </button>
+</div>
+
+<div class="page" *ngIf="!loading && !error && recipe">
+
+  <!-- Hero -->
+  <div class="hero">
+    <img [src]="recipe.imageUrl" [alt]="recipe.title" class="hero-img" />
+    <div class="hero-overlay">
+      <div class="hero-content">
+        <div class="tags">
+          <span class="tag" *ngFor="let tag of recipe.tags">{{ tag }}</span>
+        </div>
+        <h1 class="hero-title">{{ recipe.title }}</h1>
+        <p class="hero-desc">{{ recipe.description }}</p>
+        <p class="hero-date">Added {{ formatDate(recipe.createdAt) }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="stat-icon">🕐</span>
+      <div>
+        <p class="stat-label">Prep time</p>
+        <p class="stat-value">{{ recipe.prepTimeMins }} min</p>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-icon">🔥</span>
+      <div>
+        <p class="stat-label">Cook time</p>
+        <p class="stat-value">{{ recipe.cookTimeMins }} min</p>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-icon">⏱</span>
+      <div>
+        <p class="stat-label">Total time</p>
+        <p class="stat-value">{{ totalTimeMins }} min</p>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <span class="stat-icon">🍽</span>
+      <div>
+        <p class="stat-label">Servings</p>
+        <p class="stat-value">{{ recipe.servings }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+
+    <!-- Ingredients -->
+    <div class="card">
+      <h2 class="section-title">Ingredients</h2>
+      <p class="section-sub">For {{ recipe.servings }} servings</p>
+      <ul class="ingredient-list">
+        <li class="ingredient-item" *ngFor="let ing of recipe.ingredients">
+          <span class="ingredient-name">{{ ing.name }}</span>
+          <span class="ingredient-qty">{{ ing.quantity }}{{ ing.unit ? ' ' + ing.unit : '' }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+      <h2 class="section-title">Instructions</h2>
+      <p class="section-sub">Follow the steps below</p>
+      <ol class="step-list">
+        <li class="step" *ngFor="let step of steps; let i = index">
+          <div class="step-number">{{ i + 1 }}</div>
+          <p class="step-text">{{ step }}</p>
+        </li>
+      </ol>
+    </div>
+
+  </div>
+</div>
