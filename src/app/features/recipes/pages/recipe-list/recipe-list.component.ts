@@ -37,4 +37,7 @@ export class RecipeListComponent implements OnInit{
     this.router.navigate(['/recipes',id]);
   }
 
+  goToCreate(){
+    this.router.navigate(['recipes/create']);
+  }
 }

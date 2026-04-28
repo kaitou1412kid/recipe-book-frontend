@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { RecipeResponse } from "../models/recipe.model";
+import { RecipeRequest, RecipeResponse } from "../models/recipe.model";
 
 @Injectable({
     providedIn: 'root'
@@ -19,5 +19,15 @@ export class RecipeService {
 
     getRecipeById(id: number): Observable<RecipeResponse>{
         return this.http.get<RecipeResponse>(this.apiUrl + '/' + id);
+    }
+
+    createRecipe(request: RecipeRequest): Observable<RecipeResponse>{
+        return this.http.post<RecipeResponse>(this.apiUrl + '/create', request);
+    }
+
+    uploadImage(id: number, file: File): Observable<void> {
+        const formData = new FormData();
+        formData.append('image', file);
+        return this.http.post<void>(this.apiUrl + "/" + id + "/image", formData);
     }
 }

@@ -1,0 +1,302 @@
+<div class="page">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <button class="back-btn" (click)="onCancel()">
+        <span class="back-arrow">←</span> Back
+      </button>
+      <div>
+        <h1 class="page-title">Create a recipe</h1>
+        <p class="page-sub">Fill in the details below to share your recipe</p>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="layout">
+
+        <!-- ── Left column ── -->
+        <div class="col-main">
+
+          <!-- Basic info -->
+          <div class="card">
+            <h2 class="card-title">Basic info</h2>
+
+            <div class="field">
+              <label class="label">Title <span class="required">*</span></label>
+              <input
+                class="input"
+                [class.input-error]="isInvalid('title')"
+                type="text"
+                formControlName="title"
+                placeholder="e.g. Creamy spaghetti carbonara"
+              />
+              <p class="error-msg" *ngIf="isInvalid('title')">
+                Title must be at least 3 characters.
+              </p>
+            </div>
+
+            <div class="field">
+              <label class="label">Description <span class="required">*</span></label>
+              <textarea
+                class="input textarea"
+                [class.input-error]="isInvalid('description')"
+                formControlName="description"
+                placeholder="A short summary of what makes this recipe special..."
+                rows="3"
+              ></textarea>
+              <p class="error-msg" *ngIf="isInvalid('description')">
+                Description must be at least 10 characters.
+              </p>
+            </div>
+          </div>
+
+          <!-- Image upload -->
+          <div class="card">
+            <h2 class="card-title">Recipe image</h2>
+            <p class="card-sub">Optional · JPG, PNG or WebP · Max {{ maxFileSizeMB }}MB</p>
+
+            <!-- Preview -->
+            <div class="image-preview-wrap" *ngIf="imagePreview">
+              <img [src]="imagePreview" alt="Preview" class="image-preview" />
+              <button type="button" class="remove-image-btn" (click)="removeImage()">
+                ✕ Remove
+              </button>
+            </div>
+
+            <!-- Drop zone -->
+            <div
+              class="drop-zone"
+              *ngIf="!imagePreview"
+              (click)="triggerFileInput()"
+              (drop)="onDrop($event)"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+            >
+              <div class="drop-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 16l4-4 4 4 4-6 4 6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                </svg>
+              </div>
+              <p class="drop-text">Drag & drop or <span class="drop-link">browse</span></p>
+              <p class="drop-hint">JPG, PNG, WebP up to {{ maxFileSizeMB }}MB</p>
+            </div>
+
+            <p class="error-msg" *ngIf="imageError">{{ imageError }}</p>
+
+            <input
+              #fileInput
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              style="display: none"
+              (change)="onFileSelected($event)"
+            />
+          </div>
+
+          <!-- Instructions -->
+          <div class="card">
+            <h2 class="card-title">Instructions</h2>
+            <p class="card-sub">Write each step on a new line. Steps are numbered automatically.</p>
+            <div class="field">
+              <textarea
+                class="input textarea instructions-area"
+                [class.input-error]="isInvalid('instructions')"
+                formControlName="instructions"
+                placeholder="Boil a large pot of salted water&#10;Slice guanciale into strips and sauté until golden&#10;Whisk egg yolks with pecorino and black pepper&#10;..."
+                rows="10"
+              ></textarea>
+              <p class="error-msg" *ngIf="isInvalid('instructions')">
+                Instructions must be at least 20 characters.
+              </p>
+            </div>
+          </div>
+
+          <!-- Ingredients -->
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <h2 class="card-title">Ingredients</h2>
+                <p class="card-sub" style="margin-bottom: 0;">
+                  {{ ingredients.length }} ingredient{{ ingredients.length !== 1 ? 's' : '' }} added
+                </p>
+              </div>
+              <button type="button" class="add-btn" (click)="addIngredient()">+ Add</button>
+            </div>
+
+            <div class="ingredient-header">
+              <span>Name</span>
+              <span>Quantity</span>
+              <span>Unit</span>
+              <span></span>
+            </div>
+
+            <div
+              class="ingredient-row"
+              *ngFor="let ing of ingredients.controls; let i = index"
+              [formGroup]="$any(ing)"
+            >
+              <div class="ingredient-field">
+                <input
+                  class="input"
+                  [class.input-error]="ingredientControl(i,'name').invalid && ingredientControl(i,'name').touched"
+                  type="text"
+                  formControlName="name"
+                  placeholder="e.g. Spaghetti"
+                />
+              </div>
+              <div class="ingredient-field">
+                <input
+                  class="input"
+                  [class.input-error]="ingredientControl(i,'quantity').invalid && ingredientControl(i,'quantity').touched"
+                  type="number"
+                  formControlName="quantity"
+                  placeholder="400"
+                  min="0"
+                />
+              </div>
+              <div class="ingredient-field">
+                <select
+                  class="input select"
+                  [class.input-error]="ingredientControl(i,'unit').invalid && ingredientControl(i,'unit').touched"
+                  formControlName="unit"
+                >
+                  <option value="" disabled selected>Unit</option>
+                  <option *ngFor="let u of units" [value]="u">{{ u }}</option>
+                </select>
+              </div>
+              <button
+                type="button"
+                class="remove-btn"
+                (click)="removeIngredient(i)"
+                [disabled]="ingredients.length === 1"
+                title="Remove"
+              >✕</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ── Right column ── -->
+        <div class="col-side">
+
+          <!-- Time & servings -->
+          <div class="card">
+            <h2 class="card-title">Time & servings</h2>
+
+            <div class="field">
+              <label class="label">Prep time (mins) <span class="required">*</span></label>
+              <input
+                class="input"
+                [class.input-error]="isInvalid('prepTimeMins')"
+                type="number" formControlName="prepTimeMins"
+                placeholder="e.g. 15" min="1"
+              />
+              <p class="error-msg" *ngIf="isInvalid('prepTimeMins')">Enter a valid prep time.</p>
+            </div>
+
+            <div class="field">
+              <label class="label">Cook time (mins) <span class="required">*</span></label>
+              <input
+                class="input"
+                [class.input-error]="isInvalid('cookTimeMins')"
+                type="number" formControlName="cookTimeMins"
+                placeholder="e.g. 30" min="1"
+              />
+              <p class="error-msg" *ngIf="isInvalid('cookTimeMins')">Enter a valid cook time.</p>
+            </div>
+
+            <div class="total-time" *ngIf="totalTime() > 0">
+              <span class="total-label">Total time</span>
+              <span class="total-value">{{ totalTime() }} min</span>
+            </div>
+
+            <div class="field" style="margin-top: 1rem;">
+              <label class="label">Servings <span class="required">*</span></label>
+              <input
+                class="input"
+                [class.input-error]="isInvalid('servings')"
+                type="number" formControlName="servings"
+                placeholder="e.g. 4" min="1"
+              />
+              <p class="error-msg" *ngIf="isInvalid('servings')">Enter a valid number of servings.</p>
+            </div>
+          </div>
+
+          <!-- Tags -->
+          <div class="card">
+            <h2 class="card-title">Tags</h2>
+            <p class="card-sub">Press Enter or comma to add a tag</p>
+            <div class="tags-wrap">
+              <span class="tag-chip" *ngFor="let tag of tags">
+                {{ tag }}
+                <button type="button" class="tag-remove" (click)="removeTag(tag)">✕</button>
+              </span>
+              <input
+                class="tag-input"
+                type="text"
+                [(ngModel)]="tagInput"
+                [ngModelOptions]="{standalone: true}"
+                (keydown)="onTagKeydown($event)"
+                (blur)="addTag()"
+                placeholder="{{ tags.length === 0 ? 'e.g. Italian, Quick...' : 'Add tag...' }}"
+              />
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <div class="card actions-card">
+
+            <!-- Progress steps -->
+            <div class="progress-steps" *ngIf="submitting">
+              <div class="progress-step" [class.active]="step === 'creating'" [class.done]="step === 'uploading'">
+                <div class="step-dot">
+                  <span *ngIf="step !== 'uploading'">1</span>
+                  <span *ngIf="step === 'uploading'">✓</span>
+                </div>
+                <span class="step-label">Create recipe</span>
+              </div>
+              <div class="progress-line"></div>
+              <div class="progress-step" [class.active]="step === 'uploading'" [class.inactive]="step === 'creating'">
+                <div class="step-dot">2</div>
+                <span class="step-label">Upload image</span>
+              </div>
+            </div>
+
+            <p class="error-banner" *ngIf="submitError">{{ submitError }}</p>
+
+            <!-- If upload failed, still allow navigation -->
+            <button
+              *ngIf="step === 'error' && submitError?.includes('image upload failed')"
+              type="button"
+              class="submit-btn"
+              (click)="router.navigate(['/'])"
+            >
+              Go to recipes
+            </button>
+
+            <button
+              *ngIf="step !== 'error' || !submitError?.includes('image upload failed')"
+              type="submit"
+              class="submit-btn"
+              [disabled]="submitting"
+            >
+              <span class="spinner" *ngIf="submitting"></span>
+              {{ stepLabel }}
+            </button>
+
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="onCancel()"
+              [disabled]="submitting"
+            >
+              Cancel
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
