@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RecipeResponse } from '../../models/recipe.model';
 import { RecipeService } from '../../services/recipe.service';
 import { Subject, takeUntil } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -24,7 +24,8 @@ export class RecipeDetailComponent implements OnInit, OnDestroy{
   private destroy$ = new Subject<void>();
 
   constructor(private recipeService: RecipeService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ){}
 
   ngOnInit(): void {
@@ -66,6 +67,10 @@ export class RecipeDetailComponent implements OnInit, OnDestroy{
     return new Date(dateStr).toLocaleDateString('en-US', {
       year: 'numeric', month: 'long', day: 'numeric'
     });
+  }
+
+  goToEdit(): void {
+    this.router.navigate(['/recipes', this.recipe!.id, 'edit']);
   }
 
   ngOnDestroy(): void {

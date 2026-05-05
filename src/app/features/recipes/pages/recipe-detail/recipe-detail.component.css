@@ -307,3 +307,19 @@
         padding: 0 1rem;
     }
 }
+
+.edit-btn {
+  margin-top: 14px;
+  padding: 9px 20px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 0.5px solid rgba(255,255,255,0.4);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s;
+}
+
+.edit-btn:hover { background: rgba(255,255,255,0.25); }

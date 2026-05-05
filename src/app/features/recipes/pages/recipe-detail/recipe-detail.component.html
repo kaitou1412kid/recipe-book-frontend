@@ -24,6 +24,7 @@
         <h1 class="hero-title">{{ recipe.title }}</h1>
         <p class="hero-desc">{{ recipe.description }}</p>
         <p class="hero-date">Added {{ formatDate(recipe.createdAt) }}</p>
+        <button class="edit-btn" (click)="goToEdit()">Edit recipe</button>
       </div>
     </div>
   </div>

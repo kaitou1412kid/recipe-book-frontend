@@ -25,6 +25,10 @@ export class RecipeService {
         return this.http.post<RecipeResponse>(this.apiUrl + '/create', request);
     }
 
+    updateRecipe(id: number, request: RecipeRequest): Observable<RecipeResponse> {
+        return this.http.put<RecipeResponse>(this.apiUrl + "/" + id + "/update", request);
+    }
+
     uploadImage(id: number, file: File): Observable<void> {
         const formData = new FormData();
         formData.append('image', file);
